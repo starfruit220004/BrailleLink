@@ -44,7 +44,7 @@ export const api = {
     });
   },
 
-  delete(endpoint) {
+  del(endpoint) {
     return this.request(endpoint, { method: 'DELETE' });
   },
 };

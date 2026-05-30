@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../utils/api';
 import { Cpu, ArrowLeft } from 'lucide-react';
 
@@ -14,48 +14,108 @@ export default function ForgotPassword() {
     try {
       await api.post('/auth/forgot-password', { email });
       setDone(true);
-    } catch (err) { setError(err.message || 'Failed'); }
+    } catch (err) { setError(err.message || 'Failed to send reset link.'); }
     finally { setLoading(false); }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--bg)' }}>
-      <div className="w-full max-w-sm animate-fade-in">
-        <div className="flex items-center gap-2 mb-7">
-          <Cpu size={26} style={{ color: 'var(--primary)' }} />
-          <h1 className="logo-text text-2xl" style={{ color: 'var(--primary-dark)' }}>BrailleLink</h1>
+    <div style={{
+      minHeight: '100vh', display: 'flex',
+      alignItems: 'center', justifyContent: 'center',
+      padding: 24, background: 'var(--bg)',
+    }}>
+      <div style={{ width: '100%', maxWidth: 360 }}>
+
+        {/* Logo */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 36 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 8, background: 'var(--primary)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <Cpu size={16} color="#fff" />
+          </div>
+          <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>BrailleLink</p>
         </div>
+
         {done ? (
-          <div className="text-center py-8">
-            <div className="text-4xl mb-4">📧</div>
-            <h2 className="logo-text text-2xl mb-2" style={{ color: 'var(--text)' }}>Check your email</h2>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>Password reset instructions sent to <strong>{email}</strong></p>
-            <Link to="/login" className="flex items-center justify-center gap-2 text-sm font-700" style={{ color: 'var(--primary-dark)' }}>
-              <ArrowLeft size={16} /> Back to Login
+          /* ── Success state ── */
+          <div style={{ textAlign: 'center', paddingTop: 16 }}>
+            <div style={{
+              width: 52, height: 52, borderRadius: '50%',
+              background: 'var(--primary-light)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              margin: '0 auto 16px', fontSize: 22,
+            }}>📧</div>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>
+              Check your inbox
+            </h2>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 28 }}>
+              Password reset instructions were sent to <strong style={{ color: 'var(--text)' }}>{email}</strong>.
+            </p>
+            <Link
+              to="/login"
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                fontSize: 13, fontWeight: 600, color: 'var(--primary-dark)',
+              }}
+            >
+              <ArrowLeft size={14} /> Back to login
             </Link>
           </div>
         ) : (
+          /* ── Form state ── */
           <>
-            <h2 className="logo-text text-3xl mb-1" style={{ color: 'var(--text)' }}>Forgot password?</h2>
-            <p className="text-sm mb-7" style={{ color: 'var(--text-muted)' }}>Enter your email and we'll send you reset instructions.</p>
-            {error && <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ background: '#fee2e2', color: '#b91c1c' }}>{error}</div>}
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.4px', marginBottom: 4 }}>
+              Forgot password?
+            </h1>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 28, lineHeight: 1.6 }}>
+              Enter your email and we'll send you reset instructions.
+            </p>
+
+            {error && (
+              <div style={{
+                marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+                background: '#fee2e2', color: '#b91c1c', fontSize: 13,
+                border: '1px solid #fca5a5',
+              }}>{error}</div>
+            )}
+
             <form onSubmit={handleSubmit}>
-              <div className="mb-5">
-                <label className="block text-xs font-700 mb-1.5 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Email</label>
-                <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                  placeholder="admin@school.edu"
-                  className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-                  style={{ border: '1.5px solid var(--border)', background: 'white', fontFamily: 'Nunito' }}
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>Email</label>
+                <input
+                  type="email" required placeholder="admin@school.edu"
+                  value={email} onChange={e => setEmail(e.target.value)}
+                  style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = 'var(--primary)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
                 />
               </div>
-              <button type="submit" disabled={loading}
-                className="w-full py-3 rounded-xl font-700 text-white text-sm"
-                style={{ background: 'linear-gradient(135deg, #0ea5e9, #38bdf8)', opacity: loading ? 0.7 : 1 }}>
-                {loading ? 'Sending...' : 'Send Reset Link'}
+
+              <button
+                type="submit" disabled={loading}
+                style={{
+                  width: '100%', padding: '10px 0',
+                  borderRadius: 8, border: 'none',
+                  background: 'var(--primary)', color: '#fff',
+                  fontSize: 13, fontWeight: 600,
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  opacity: loading ? 0.7 : 1, fontFamily: 'inherit',
+                }}
+              >
+                {loading ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
-            <Link to="/login" className="flex items-center justify-center gap-2 text-sm font-700 mt-5" style={{ color: 'var(--text-muted)' }}>
-              <ArrowLeft size={16} /> Back to Login
+
+            <Link
+              to="/login"
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                fontSize: 12, fontWeight: 600, color: 'var(--text-muted)',
+                marginTop: 20, textDecoration: 'none',
+              }}
+            >
+              <ArrowLeft size={13} /> Back to login
             </Link>
           </>
         )}
@@ -63,3 +123,17 @@ export default function ForgotPassword() {
     </div>
   );
 }
+
+const labelStyle = {
+  display: 'block', fontSize: 11, fontWeight: 600,
+  color: 'var(--text-muted)', textTransform: 'uppercase',
+  letterSpacing: '0.4px', marginBottom: 6,
+};
+
+const inputStyle = {
+  width: '100%', padding: '9px 12px',
+  borderRadius: 8, border: '1px solid var(--border)',
+  background: '#fff', color: 'var(--text)',
+  fontSize: 13, outline: 'none', fontFamily: 'inherit',
+  transition: 'border-color 0.15s', boxSizing: 'border-box',
+};

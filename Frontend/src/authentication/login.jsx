@@ -4,8 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { Eye, EyeOff, Cpu } from 'lucide-react';
 
-const BRAILLE = ['⠁','⠃','⠉','⠙','⠑','⠋','⠛','⠓','⠊','⠚'];
-
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [show, setShow] = useState(false);
@@ -27,97 +25,168 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ background: 'var(--bg)' }}>
-      {/* Left panel */}
-      <div className="hidden lg:flex flex-col justify-between w-1/2 p-12 relative overflow-hidden"
-        style={{ background: 'linear-gradient(145deg, #0284c7 0%, #38bdf8 100%)' }}>
-        <div className="absolute inset-0 opacity-10">
-          {BRAILLE.map((b, i) => (
-            <span key={i} className="absolute text-white select-none"
-              style={{ fontSize: `${3 + (i % 4)}rem`, left: `${(i * 13) % 80}%`, top: `${(i * 17) % 80}%`, opacity: 0.6 }}>
-              {b}
-            </span>
-          ))}
-        </div>
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/20">
-              <Cpu size={24} color="white" />
+    <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--bg)' }}>
+
+      {/* ── Left panel ── */}
+      <div style={{
+        display: 'none',
+        width: '45%',
+        background: '#fff',
+        borderRight: '1px solid var(--border)',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '48px 52px',
+      }} className="auth-left">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 52 }}>
+            <div style={{
+              width: 34, height: 34, borderRadius: 9,
+              background: 'var(--primary)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Cpu size={18} color="#fff" />
             </div>
-            <h1 className="text-3xl font-bold text-white logo-text">BrailleLink</h1>
+            <div>
+              <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.3px' }}>BrailleLink</p>
+              <p style={{ fontSize: 10, color: 'var(--text-muted)' }}>IoT Learning Platform</p>
+            </div>
           </div>
-          <p className="text-sky-100 text-sm">IoT Learning Platform for Visually Impaired Students</p>
+
+          <h2 style={{ fontSize: 28, fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.5px', lineHeight: 1.25, marginBottom: 14 }}>
+            Every learner deserves the tools to reach their full potential.
+          </h2>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.7 }}>
+            Monitor your visually impaired students' progress through braille IoT practice sessions — in real time.
+          </p>
         </div>
-        <div className="relative z-10">
-          <blockquote className="text-white/90 text-lg italic leading-relaxed">
-            "Every learner deserves the tools to reach their full potential."
-          </blockquote>
-          <div className="flex gap-2 mt-6">
-            {BRAILLE.slice(0,6).map((b, i) => (
-              <span key={i} className="text-white text-2xl opacity-70">{b}</span>
-            ))}
-          </div>
+
+        <div style={{ display: 'flex', gap: 6, opacity: 0.25 }}>
+          {['⠁','⠃','⠉','⠙','⠑','⠋','⠛','⠓'].map((b, i) => (
+            <span key={i} style={{ fontSize: 28, color: 'var(--text)' }}>{b}</span>
+          ))}
         </div>
       </div>
 
-      {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-sm animate-fade-in">
-          <div className="lg:hidden flex items-center gap-2 mb-8">
-            <Cpu size={24} style={{ color: 'var(--primary)' }} />
-            <h1 className="logo-text text-2xl" style={{ color: 'var(--primary-dark)' }}>BrailleLink</h1>
+      {/* ── Right panel ── */}
+      <div style={{
+        flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
+      }}>
+        <div style={{ width: '100%', maxWidth: 360 }}>
+
+          {/* Mobile logo */}
+          <div className="auth-mobile-logo" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 36 }}>
+            <div style={{
+              width: 30, height: 30, borderRadius: 8, background: 'var(--primary)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Cpu size={16} color="#fff" />
+            </div>
+            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>BrailleLink</p>
           </div>
-          <h2 className="logo-text text-3xl mb-1" style={{ color: 'var(--text)' }}>Welcome back!</h2>
-          <p className="text-sm mb-7" style={{ color: 'var(--text-muted)' }}>Sign in to your admin account</p>
+
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.4px', marginBottom: 4 }}>
+            Sign in
+          </h1>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 28 }}>
+            Welcome back — enter your credentials to continue.
+          </p>
 
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ background: '#fee2e2', color: '#b91c1c' }}>
-              {error}
-            </div>
+            <div style={{
+              marginBottom: 16, padding: '10px 14px', borderRadius: 8,
+              background: '#fee2e2', color: '#b91c1c', fontSize: 13,
+              border: '1px solid #fca5a5',
+            }}>{error}</div>
           )}
 
           <form onSubmit={handleSubmit}>
-            <div className="mb-4">
-              <label className="block text-xs font-700 mb-1.5 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Email</label>
+            {/* Email */}
+            <div style={{ marginBottom: 14 }}>
+              <label style={labelStyle}>Email</label>
               <input
                 type="email" required placeholder="admin@school.edu"
-                value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-                style={{ border: '1.5px solid var(--border)', background: 'white', fontFamily: 'Nunito' }}
+                value={form.email}
+                onChange={e => setForm({ ...form, email: e.target.value })}
+                style={inputStyle}
+                onFocus={e => e.target.style.borderColor = 'var(--primary)'}
+                onBlur={e => e.target.style.borderColor = 'var(--border)'}
               />
             </div>
-            <div className="mb-6">
-              <label className="block text-xs font-700 mb-1.5 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Password</label>
-              <div className="relative">
+
+            {/* Password */}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                <label style={labelStyle}>Password</label>
+                <Link to="/forgot-password" style={{ fontSize: 11, color: 'var(--primary-dark)', fontWeight: 600 }}>
+                  Forgot password?
+                </Link>
+              </div>
+              <div style={{ position: 'relative' }}>
                 <input
                   type={show ? 'text' : 'password'} required placeholder="••••••••"
-                  value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl text-sm outline-none pr-12"
-                  style={{ border: '1.5px solid var(--border)', background: 'white', fontFamily: 'Nunito' }}
+                  value={form.password}
+                  onChange={e => setForm({ ...form, password: e.target.value })}
+                  style={{ ...inputStyle, paddingRight: 40 }}
+                  onFocus={e => e.target.style.borderColor = 'var(--primary)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
                 />
-                <button type="button" onClick={() => setShow(!show)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
-                  style={{ color: 'var(--text-muted)' }}>
-                  {show ? <EyeOff size={18} /> : <Eye size={18} />}
+                <button
+                  type="button" onClick={() => setShow(!show)}
+                  style={{
+                    position: 'absolute', right: 11, top: '50%', transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
+                    display: 'flex', alignItems: 'center',
+                  }}
+                >
+                  {show ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              <Link to="/forgot-password" className="text-xs mt-1 block text-right" style={{ color: 'var(--primary-dark)' }}>
-                Forgot password?
-              </Link>
             </div>
-            <button type="submit" disabled={loading}
-              className="w-full py-3 rounded-xl font-700 text-white text-sm transition-all"
-              style={{ background: 'linear-gradient(135deg, #0ea5e9, #38bdf8)', opacity: loading ? 0.7 : 1 }}>
-              {loading ? 'Signing in...' : 'Sign In →'}
+
+            <button
+              type="submit" disabled={loading}
+              style={{
+                width: '100%', padding: '10px 0',
+                borderRadius: 8, border: 'none',
+                background: 'var(--primary)', color: '#fff',
+                fontSize: 13, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
+                opacity: loading ? 0.7 : 1,
+                transition: 'opacity 0.15s',
+                fontFamily: 'inherit',
+              }}
+            >
+              {loading ? 'Signing in…' : 'Sign in →'}
             </button>
           </form>
 
-          <p className="text-center text-sm mt-6" style={{ color: 'var(--text-muted)' }}>
-            Don't have an account?{' '}
-            <Link to="/signup" style={{ color: 'var(--primary-dark)', fontWeight: 700 }}>Sign up</Link>
+          <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', marginTop: 20 }}>
+            No account?{' '}
+            <Link to="/signup" style={{ color: 'var(--primary-dark)', fontWeight: 600 }}>Create one</Link>
           </p>
         </div>
       </div>
+
+      <style>{`
+        @media (min-width: 900px) {
+          .auth-left { display: flex !important; }
+          .auth-mobile-logo { display: none !important; }
+        }
+      `}</style>
     </div>
   );
 }
+
+const labelStyle = {
+  display: 'block', fontSize: 11, fontWeight: 600,
+  color: 'var(--text-muted)', textTransform: 'uppercase',
+  letterSpacing: '0.4px', marginBottom: 6,
+};
+
+const inputStyle = {
+  width: '100%', padding: '9px 12px',
+  borderRadius: 8, border: '1px solid var(--border)',
+  background: '#fff', color: 'var(--text)',
+  fontSize: 13, outline: 'none', fontFamily: 'inherit',
+  transition: 'border-color 0.15s',
+  boxSizing: 'border-box',
+};
